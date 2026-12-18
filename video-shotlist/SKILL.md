@@ -1,6 +1,6 @@
 ---
 name: video-shotlist
-description: "Kick off an AI video project: read an idea or script like a director, build an asset registry (@tags for characters, props, locations), split it into a numbered scene list, and write each prompt as a standalone clip of about 15 seconds with a shared style block; long scenes split into Na/Nb/Nc. Delivers a single-file HTML shotlist with Copy buttons and done checkboxes, or ready-to-paste prompt blocks. Works with any video model (Seedance, Kling, Veo, Higgsfield). Use when the user says: plan a video, break into scenes, make a shotlist, storyboard, start a new video project, split this script into clips. Write one scene in depth: single-shot-video-prompt; an ad with fixed dialogue and timecodes: timed-multi-shot-prompt; selfie-style clips: ugc-video-prompt; a full film with approval gates: ai-film-pipeline."
+description: "Kick off an AI video project: read an idea or script like a director, build an asset registry (@tags for characters, props, locations), split it into a numbered scene list, and write each prompt as a standalone clip of about 15 seconds with a shared style block; long scenes split into Na/Nb/Nc. Delivers a single-file HTML shotlist with Copy buttons and done checkboxes, or ready-to-paste prompt blocks. Works with any video model (Seedance, Kling, Veo, Higgsfield). Use when the user says: plan a video, break into scenes, make a shotlist, storyboard, start a new video project, split this script into clips. Write one scene in depth: video-shot-prompt; an ad with fixed dialogue and timecodes: video-multi-shot-prompt; selfie-style clips: video-ugc-prompt; a full film with approval gates: video-pipeline."
 ---
 
 # Video Shotlist
@@ -12,7 +12,7 @@ Two foundations:
 - **One prompt = one standalone clip of about 15 seconds.** Video models do not remember the previous clip, so the shared style block (Style Prefix) sits inside every prompt.
 - **A scene longer than 15 seconds is split** into Na / Nb / Nc under one scene number (for example 3a, 3b, 3c).
 
-**Scope:** the two rules above (with the 3-SHOT frame inside a prompt) are for ads, standalone videos, and work outside a film pipeline. When splitting scenes for a film made with `ai-film-pipeline`, that pipeline's Stage 3 rules win: each clip has one main action and one camera move, 4-10 seconds, and a clip over 8 seconds is split into linked shots; the final duration is the user's decision, and you state the price per second and mention the 8-second rule once.
+**Scope:** the two rules above (with the 3-SHOT frame inside a prompt) are for ads, standalone videos, and work outside a film pipeline. When splitting scenes for a film made with `video-pipeline`, that pipeline's Stage 3 rules win: each clip has one main action and one camera move, 4-10 seconds, and a clip over 8 seconds is split into linked shots; the final duration is the user's decision, and you state the price per second and mention the 8-second rule once.
 
 Works with any AI video model: Seedance, Kling, Veo or similar.
 
@@ -20,7 +20,7 @@ Works with any AI video model: Seedance, Kling, Veo or similar.
 
 - Talk to the user in their language; write every prompt in English.
 - Audio: always environmental sound effects and ambience; no background music (it is added in the edit); dialogue only when the script requires it. The `Audio:` line in the style block below already follows this rule. If the user wants something different, change that line.
-- If the idea is vague (unclear who the video is for, what it is for, how long), ask before splitting scenes; if it is very vague, use `idea-clarifier` first.
+- If the idea is vague (unclear who the video is for, what it is for, how long), ask before splitting scenes; if it is very vague, use `thinking-idea-brief` first.
 - When finished, say you used the `video-shotlist` skill.
 
 ## How to work
@@ -59,7 +59,7 @@ Every person, prop, location or effect that appears more than once gets an `@tag
 
 `@scheme` is a top-down layout diagram used as a positional reference.
 
-For objects with two states (a box sealed then opened, a bottle full then emptier, a door closed then open), record the **starting state** next to the tag in this registry (for example `@prop — sealed box, lid not yet opened`). The object's reference image must also show exactly that state, because the video model follows the image and the object will not open or empty itself. Where the state changes from clip to clip is tracked in the state column of the shot table (rule 11). For product images in the right state, see `product-photography`.
+For objects with two states (a box sealed then opened, a bottle full then emptier, a door closed then open), record the **starting state** next to the tag in this registry (for example `@prop — sealed box, lid not yet opened`). The object's reference image must also show exactly that state, because the video model follows the image and the object will not open or empty itself. Where the state changes from clip to clip is tracked in the state column of the shot table (rule 11). For product images in the right state, see `image-product-photo`.
 
 ## 3. The frame for one prompt (in exactly this order)
 
@@ -87,7 +87,7 @@ CONSTRAINTS — hard rules: 16:9, NO/USE slow-motion, camera behavior, legibilit
 ## 4. Consistency rules
 
 1. **One prompt of about 15 seconds, filling all 15 seconds**, no dead time. Longer scenes split into Na/Nb/Nc. (In a film made with the pipeline, its Stage 3 rules win: see Scope above.)
-2. **Physics described in general terms**: broad descriptions with real weight and gravity. Precise numbers for force, tilt or other physical quantities break the physics. The exception is a subject's speed, which is written in km/h as in `single-shot-video-prompt` (30 km/h for a gallop, and so on).
+2. **Physics described in general terms**: broad descriptions with real weight and gravity. Precise numbers for force, tilt or other physical quantities break the physics. The exception is a subject's speed, which is written in km/h as in `video-shot-prompt` (30 km/h for a gallop, and so on).
 3. **Camera with purpose**: angle + height + movement + WHY. Mix styles: locked-off, handheld with shake and dutch angle, FPV drone, super-macro, crane, continuous one-take.
 4. **Slow motion only when called for**: default NO slow-mo; when wanted, call SPEED-RAMPING at a specific beat and return to normal speed.
 5. **The location is a reference image, not a fixed frame**: the character moves through space; do not recreate the input image 1:1.
@@ -126,19 +126,19 @@ CONSTRAINTS — 16:9. <slow-mo?> <camera> <scale/legibility> <continuity> NO eye
 
 Include a short summary table: number of scenes, total clips, estimated total duration, and the asset list the user must prepare (which character and location images).
 
-**Per-run cost column.** The shot table (both in the HTML file and in chat) has an extra "estimated credits" column: one row per clip and a total row at the bottom. Prices come from the platform's own price-estimate tool (price queries only, nothing is generated), never guessed or remembered from earlier; if the price cannot be queried, write "price unknown" and do not fill in a number. Prices depend on length, resolution and model; if a cheaper option exists for the same clip (a low-resolution draft first, a finished version later for clips that passed), show both columns so the user can choose. Each generation run makes only one version. The table is only an estimate for decision-making: when it comes to actually generating, every credit-costing step still needs a quoted price and an explicit confirmation; viewing the table is not consent to generate. If the shot split is for a film made with `ai-film-pipeline`, use the same figures as that pipeline's cost estimate, not a second version.
+**Per-run cost column.** The shot table (both in the HTML file and in chat) has an extra "estimated credits" column: one row per clip and a total row at the bottom. Prices come from the platform's own price-estimate tool (price queries only, nothing is generated), never guessed or remembered from earlier; if the price cannot be queried, write "price unknown" and do not fill in a number. Prices depend on length, resolution and model; if a cheaper option exists for the same clip (a low-resolution draft first, a finished version later for clips that passed), show both columns so the user can choose. Each generation run makes only one version. The table is only an estimate for decision-making: when it comes to actually generating, every credit-costing step still needs a quoted price and an explicit confirmation; viewing the table is not consent to generate. If the shot split is for a film made with `video-pipeline`, use the same figures as that pipeline's cost estimate, not a second version.
 
 ## 7. Handing off to other skills
 
 | Situation | Skill |
 |---|---|
-| One important scene that needs to be written very carefully (lens, light, acting, physics) | `single-shot-video-prompt` |
-| A multi-scene ad with fixed dialogue, timecodes, linked scenes, seating continuity | `timed-multi-shot-prompt` |
-| Selfie-style clips of a real-person-looking AI character | `ugc-video-prompt` |
-| No character images yet | `character-sheet` |
-| A whole film with approval gates, voices, post-production | `ai-film-pipeline` |
+| One important scene that needs to be written very carefully (lens, light, acting, physics) | `video-shot-prompt` |
+| A multi-scene ad with fixed dialogue, timecodes, linked scenes, seating continuity | `video-multi-shot-prompt` |
+| Selfie-style clips of a real-person-looking AI character | `video-ugc-prompt` |
+| No character images yet | `video-character-sheet` |
+| A whole film with approval gates, voices, post-production | `video-pipeline` |
 
-When you hand a scene to `single-shot-video-prompt`, note that it has its own rules and they win inside the prompt it writes (style spread across the blocks instead of one shared block at the top; speed written in km/h; tags set in the order images were uploaded if the user has not named them). Inside this skill keep the rules in sections 1-4.
+When you hand a scene to `video-shot-prompt`, note that it has its own rules and they win inside the prompt it writes (style spread across the blocks instead of one shared block at the top; speed written in km/h; tags set in the order images were uploaded if the user has not named them). Inside this skill keep the rules in sections 1-4.
 
 ## Self-check before delivering
 
@@ -160,7 +160,7 @@ Correct result: scene 4 splits into 4a, 4b, 4c, each a standalone 15-second prom
 
 **Bad 1.** User: "Split a 45-second ad with fixed dialogue and timecodes for each line."
 Wrong: using this skill as is, 15-second clips, with dialogue drifting off its timecodes.
-Why: multi-scene ads with fixed dialogue and timecodes belong to `timed-multi-shot-prompt`; this skill only splits the frame and does not lock dialogue to the second.
+Why: multi-scene ads with fixed dialogue and timecodes belong to `video-multi-shot-prompt`; this skill only splits the frame and does not lock dialogue to the second.
 
 ## Credits
 
